@@ -150,6 +150,8 @@ body {
   font-size: 1.8rem; background: #fff; border: var(--border); border-radius: 50%;
   box-shadow: 3px 3px 0 var(--ink);
 }
+.ticket-media { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ticket-img { width: 96px; height: 62px; object-fit: cover; border-radius: 8px; }
 .ticket-top h3 { margin: 0; font-size: 1.7rem; line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; text-transform: capitalize; }
 
 /* Colour themes (chosen by cardTheme() in app.js) */
