@@ -123,7 +123,11 @@
             <!-- Top half of the ticket -->
             <div class="ticket-top" :class="cardTheme(lesson)">
               <span class="ticket-label">Admit one</span>
-              <i class="ticket-icon" :class="lesson.icon"></i>
+              <div class="ticket-media">
+                <i class="ticket-icon" :class="lesson.icon"></i>
+                <!-- Lesson image served by the back-end static middleware (GET /images/...) -->
+                <img class="ticket-img" v-if="lesson.image" :src="imageUrl(lesson)" :alt="lesson.topic">
+              </div>
               <h3>{{ lesson.topic }}</h3>
             </div>
 

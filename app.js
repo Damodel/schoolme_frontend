@@ -1,5 +1,9 @@
-// Change this to your render.com URL once deployed
-const API_URL = 'http://localhost:3000';
+// Uses the local server when the page is opened locally,
+// otherwise the deployed render.com server.
+// TODO: replace with your real render.com URL after deploying.
+const RENDER_URL = 'https://YOUR-APP-NAME.onrender.com';
+const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+const API_URL = isLocal ? 'http://localhost:3000' : RENDER_URL;
 
 const { createApp } = Vue;
 
@@ -61,6 +65,11 @@ createApp({
         .catch((err) => console.error('Error loading teachers:', err));
     },
 
+    // Full URL of a lesson's image on the back-end
+    imageUrl(lesson) {
+      return `${API_URL}/images/${lesson.image}`;
+    },
+
     // Picks one of 6 colour themes (theme-0 ... theme-5 in style.css)
     // from the subject name, so the same subject always gets the same colour.
     cardTheme(lesson) {
@@ -84,6 +93,7 @@ createApp({
       const item = this.findCartItem(lesson._id);
       if (item) {
         item.quantity++;
+        item.spaceLeft = lesson.space;
       } else {
         this.cart.push({
           lessonId: lesson._id,
@@ -92,6 +102,7 @@ createApp({
           price: lesson.price,
           icon: lesson.icon,
           quantity: 1,
+          spaceLeft: lesson.space, // spaces left after this cart (used for the PUT)
         });
       }
     },
@@ -102,6 +113,7 @@ createApp({
       if (lesson) lesson.space++;
 
       item.quantity--;
+      item.spaceLeft++;
       if (item.quantity === 0) {
         this.cart = this.cart.filter((i) => i !== item);
       }
@@ -140,11 +152,13 @@ createApp({
         // 2) PUT the new number of spaces for every lesson in the cart
         .then(() => {
           const updates = this.cart.map((item) => {
+            // The lesson may be hidden by the current search, so fall back to the cart's copy
             const lesson = this.lessons.find((l) => l._id === item.lessonId);
+            const space = lesson ? lesson.space : item.spaceLeft;
             return fetch(`${API_URL}/lessons/${item.lessonId}`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ space: lesson.space }), // set to an exact number
+              body: JSON.stringify({ space }), // set to an exact number
             });
           });
           return Promise.all(updates); // wait for all PUTs to finish
