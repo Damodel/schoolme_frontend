@@ -84,7 +84,20 @@ body {
   background: #fff; border: var(--border); border-radius: 999px; padding: 0 18px;
   box-shadow: 3px 3px 0 var(--ink);
 }
-.nav-search input { flex: 1; border: 0; background: transparent; padding: 11px 0; font: inherit; font-weight: 600; outline: none; }
+.nav-search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 11px 0; font: inherit; font-weight: 600; outline: none; }
+.btn-search {
+  margin-right: -12px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--yellow); font: inherit; font-weight: 800; font-size: .85rem; color: var(--ink); cursor: pointer;
+}
+.btn-search:disabled { opacity: .7; cursor: wait; }
+
+/* ========== Search loader ========== */
+.loader { text-align: center; padding: 10px 0 24px; }
+.loader .fa-spinner { font-size: 2.2rem; }
+.lesson-grid { transition: opacity .2s; }
+.lesson-grid.is-loading { opacity: .35; pointer-events: none; }
+/* Keep the results heading below the sticky navbar when we scroll to it */
+.toolbar { scroll-margin-top: 96px; }
 
 /* ========== Hero ========== */
 .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; padding-top: 56px; padding-bottom: 48px; }
