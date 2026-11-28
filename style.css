@@ -255,6 +255,37 @@ body {
 .footer .scribble { color: var(--muted); font-size: 1.3rem; }
 
 /* ========== Responsive ========== */
+/* ========== Accounts ========== */
+.nav-account { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.nav-account + .btn-cart { margin-left: 0; }
+.btn-account { background: var(--blue); color: #fff; }
+.btn-link {
+  background: none; border: 0; padding: 0; font: inherit; font-weight: 800;
+  color: var(--ink); text-decoration: underline; cursor: pointer;
+}
+.btn-link:hover { color: var(--red); }
+.account-hint { max-width: 460px; margin: 0 0 18px; color: var(--muted); }
+.account-hint .fa-circle-check { color: #1f9e68; }
+
+.account-page { padding-top: 48px; padding-bottom: 72px; display: flex; justify-content: center; }
+.auth-card { width: 100%; }
+.auth-card h1 { font-size: clamp(2.2rem, 5vw, 3rem); letter-spacing: -0.04em; margin: 0; line-height: 1; }
+.auth-card form { display: flex; flex-direction: column; gap: 14px; }
+.auth-tabs { display: flex; border: var(--border); border-radius: 999px; overflow: hidden; }
+.auth-tabs button {
+  flex: 1; padding: 8px; border: 0; background: #fff; font: inherit; font-weight: 800; cursor: pointer;
+}
+.auth-tabs button.active { background: var(--yellow); }
+.auth-tabs button + button { border-left: var(--border); }
+.auth-error { margin: 0; }
+.back-link { align-self: center; }
+
+.orders-page { padding-top: 48px; padding-bottom: 72px; }
+.orders-page h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); letter-spacing: -0.04em; margin: 4px 0 28px; line-height: 1; }
+.orders-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 32px; align-items: start; }
+.order-card { position: static; }
+.order-card:nth-child(even) { transform: rotate(-1.2deg); }
+
 @media (max-width: 900px) {
   .hero, .cart-layout { grid-template-columns: 1fr; }
   .receipt { position: static; transform: none; }
@@ -262,7 +293,8 @@ body {
 @media (max-width: 560px) {
   .nav-inner { flex-wrap: wrap; height: auto; padding-block: 12px; }
   .nav-search { order: 3; flex-basis: 100%; max-width: none; }
-  .btn-cart span:not(.badge) { display: none; }
+  .btn-cart span:not(.badge), .btn-account span { display: none; }
+  .nav-account { gap: 10px; }
   .hero { padding-top: 32px; }
   .filters, .field, .field select { width: 100%; }
   .section-title { font-size: 1.6rem; }
