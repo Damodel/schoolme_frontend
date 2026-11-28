@@ -294,9 +294,16 @@
 
           <label class="field">
             <span>Password</span>
-            <input type="password" v-model="authPassword" placeholder="At least 6 characters"
-                   :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'"
-                   :class="{ invalid: authPassword && authPassword.length < 6, valid: authPassword.length >= 6 }">
+            <!-- Eye button switches the input between "password" (dots) and "text" -->
+            <div class="password-wrap">
+              <input :type="showPassword ? 'text' : 'password'" v-model="authPassword" placeholder="At least 6 characters"
+                     :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'"
+                     :class="{ invalid: authPassword && authPassword.length < 6, valid: authPassword.length >= 6 }">
+              <button type="button" class="btn-eye" v-on:click="showPassword = !showPassword"
+                      :aria-label="showPassword ? 'Hide password' : 'Show password'">
+                <i class="fa-solid" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+              </button>
+            </div>
           </label>
           <small v-if="authPassword && authPassword.length < 6" class="error">Password must be at least 6 characters.</small>
 
