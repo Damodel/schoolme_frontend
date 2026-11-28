@@ -20,14 +20,14 @@
     <!-- ================= NAVBAR ================= -->
     <nav class="navbar">
       <div class="container nav-inner">
-        <a class="logo" href="#" v-on:click.prevent="showCart = false">
+        <a class="logo" href="#" v-on:click.prevent="page = 'lessons'">
           <span class="logo-mark"><i class="fa-solid fa-pencil"></i></span>
           {{ siteName }}
         </a>
 
         <!-- Search (challenge): results come from GET /search -->
         <!-- Pressing Enter or the button searches straight away and scrolls to the results -->
-        <form class="nav-search" v-if="!showCart" v-on:submit.prevent="runSearch">
+        <form class="nav-search" v-if="page === 'lessons'" v-on:submit.prevent="runSearch">
           <!-- Spinner replaces the magnifying glass while a search is running -->
           <i class="fa-solid" :class="isSearching ? 'fa-spinner fa-spin' : 'fa-magnifying-glass'"></i>
           <input type="text" v-model="searchText" placeholder="Search anything... maths, Hendon, 90">
@@ -37,16 +37,29 @@
         </form>
 
         <!-- Disabled until something is in the cart (unless we're already on the cart page) -->
-        <button class="btn btn-cart" v-on:click="toggleCart" :disabled="cart.length === 0 && !showCart">
-          <i class="fa-solid" :class="showCart ? 'fa-arrow-left' : 'fa-basket-shopping'"></i>
-          <span>{{ showCart ? 'Back to lessons' : 'My basket' }}</span>
-          <span class="badge" v-if="!showCart && cartCount > 0">{{ cartCount }}</span>
+        <!-- Account (optional): log in, or show the user's name + orders + log out -->
+        <div class="nav-account">
+          <template v-if="user">
+            <button class="btn btn-account" v-on:click="openOrders" :title="user.email">
+              <i class="fa-solid fa-receipt"></i> <span>My orders</span>
+            </button>
+            <button class="btn-link" v-on:click="logout">Log out</button>
+          </template>
+          <button class="btn btn-account" v-else v-on:click="openAccount('login')">
+            <i class="fa-solid fa-user"></i> <span>Log in</span>
+          </button>
+        </div>
+
+        <button class="btn btn-cart" v-on:click="toggleCart" :disabled="cart.length === 0 && page !== 'cart'">
+          <i class="fa-solid" :class="page === 'cart' ? 'fa-arrow-left' : 'fa-basket-shopping'"></i>
+          <span>{{ page === 'cart' ? 'Back to lessons' : 'My basket' }}</span>
+          <span class="badge" v-if="page !== 'cart' && cartCount > 0">{{ cartCount }}</span>
         </button>
       </div>
     </nav>
 
     <!-- ================= LESSONS PAGE ================= -->
-    <div v-if="!showCart">
+    <div v-if="page === 'lessons'">
 
       <!-- Hero -->
       <header class="hero container">
@@ -172,7 +185,7 @@
     </div>
 
     <!-- ================= CART PAGE ================= -->
-    <main class="container cart-page" v-else>
+    <main class="container cart-page" v-else-if="page === 'cart'">
       <div class="cart-layout">
 
         <!-- Left: intro + checkout form -->
@@ -183,6 +196,15 @@
           <div class="empty" v-if="cart.length === 0 && !orderMessage">
             <p>Your basket is empty — go grab a lesson!</p>
           </div>
+
+          <!-- Logging in is optional - guests can check out too -->
+          <p class="account-hint" v-if="!user">
+            Have an account? <button class="btn-link" v-on:click="openAccount('login')">Log in</button>
+            to save this order to your history.
+          </p>
+          <p class="account-hint" v-else>
+            <i class="fa-solid fa-circle-check"></i> Logged in as <strong>{{ user.email }}</strong> — this order will be saved to your account.
+          </p>
 
           <!-- Checkout (part of the cart page) -->
           <div class="form-card">
@@ -240,6 +262,92 @@
           </div>
           <p class="receipt-foot">SPACES: {{ cartCount }}<br>THANK YOU! SEE YOU IN CLASS</p>
         </aside>
+      </div>
+    </main>
+
+    <!-- ================= LOG IN / SIGN UP PAGE ================= -->
+    <main class="container account-page" v-else-if="page === 'account'">
+      <div class="form-card auth-card">
+        <p class="scribble">{{ authMode === 'login' ? 'welcome back!' : 'nice to meet you!' }}</p>
+        <h1>{{ authMode === 'login' ? 'Log in' : 'Create an account' }}</h1>
+
+        <!-- Tabs to switch between log in and sign up -->
+        <div class="auth-tabs">
+          <button :class="{ active: authMode === 'login' }" v-on:click="openAccount('login')">Log in</button>
+          <button :class="{ active: authMode === 'register' }" v-on:click="openAccount('register')">Sign up</button>
+        </div>
+
+        <form v-on:submit.prevent="submitAuth">
+          <label class="field" v-if="authMode === 'register'">
+            <span>Full name</span>
+            <input type="text" v-model="authName" placeholder="Letters only" autocomplete="name"
+                   :class="{ invalid: authName && !isAuthNameValid, valid: isAuthNameValid }">
+          </label>
+          <small v-if="authMode === 'register' && authName && !isAuthNameValid" class="error">Name must contain letters only.</small>
+
+          <label class="field">
+            <span>Email</span>
+            <input type="email" v-model="authEmail" placeholder="you@example.com" autocomplete="email"
+                   :class="{ invalid: authEmail && !isEmailValid, valid: isEmailValid }">
+          </label>
+          <small v-if="authEmail && !isEmailValid" class="error">Please enter a valid email.</small>
+
+          <label class="field">
+            <span>Password</span>
+            <input type="password" v-model="authPassword" placeholder="At least 6 characters"
+                   :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'"
+                   :class="{ invalid: authPassword && authPassword.length < 6, valid: authPassword.length >= 6 }">
+          </label>
+          <small v-if="authPassword && authPassword.length < 6" class="error">Password must be at least 6 characters.</small>
+
+          <p class="error auth-error" v-if="authError"><i class="fa-solid fa-triangle-exclamation"></i> {{ authError }}</p>
+
+          <button type="submit" class="btn btn-checkout" :disabled="!canSubmitAuth">
+            <i class="fa-solid fa-spinner fa-spin" v-if="authBusy"></i>
+            {{ authMode === 'login' ? 'Log in' : 'Create account' }}
+          </button>
+        </form>
+
+        <button class="btn-link back-link" v-on:click="page = 'lessons'">
+          <i class="fa-solid fa-arrow-left"></i> Continue as guest
+        </button>
+      </div>
+    </main>
+
+    <!-- ================= MY ORDERS PAGE ================= -->
+    <main class="container orders-page" v-else-if="page === 'orders'">
+      <p class="scribble">hi {{ user ? user.name : '' }}!</p>
+      <h1>My orders</h1>
+
+      <div class="loader" v-if="ordersLoading">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <p class="scribble">loading your orders...</p>
+      </div>
+
+      <div class="empty" v-else-if="myOrders.length === 0">
+        <p>No orders yet — orders you place while logged in will show up here.</p>
+        <button class="btn btn-account" v-on:click="page = 'lessons'">Browse lessons</button>
+      </div>
+
+      <div class="orders-list" v-else>
+        <article class="receipt order-card" v-for="order in myOrders" :key="order._id">
+          <div class="receipt-head">
+            <strong>ORDER #{{ order._id.slice(-6).toUpperCase() }}</strong>
+            <span>{{ formatDate(order.createdAt) }}</span>
+            <span>-------------------------</span>
+          </div>
+          <div class="receipt-item" v-for="item in order.items" :key="item.lessonId">
+            <div class="receipt-line">
+              <span>{{ item.spaces }} x {{ item.topic.toUpperCase() }}</span>
+              <span>£{{ item.price * item.spaces }}</span>
+            </div>
+            <div class="receipt-sub"><span>@ {{ item.location }}</span></div>
+          </div>
+          <div class="receipt-total">
+            <span>TOTAL</span>
+            <span>£{{ orderTotal(order) }}</span>
+          </div>
+        </article>
       </div>
     </main>
 

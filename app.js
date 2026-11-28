@@ -7,6 +7,19 @@ const API_URL = isLocal ? 'http://localhost:3000' : RENDER_URL;
 
 const { createApp } = Vue;
 
+// The login token is kept in localStorage so you stay logged in after a refresh.
+// try/catch because some browsers (e.g. private mode) block localStorage.
+const TOKEN_KEY = 'brightpath_token';
+function loadToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+}
+function saveToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch (e) { /* ignore */ }
+}
+
 createApp({
   data() {
     return {
@@ -17,7 +30,7 @@ createApp({
 
       // Cart: one entry per lesson -> { lessonId, topic, location, price, quantity }
       cart: [],
-      showCart: false,        // false = lessons page, true = cart page
+      page: 'lessons',        // which page is shown: 'lessons', 'cart', 'account' or 'orders'
 
       // Checkout form
       name: '',
@@ -33,6 +46,19 @@ createApp({
       // Teachers (challenge)
       teachers: [],
       selectedTeacherId: '',  // '' = show all lessons
+
+      // Accounts (optional - guests can still check out)
+      user: null,             // the logged-in user { _id, name, email }, or null for guests
+      token: loadToken(),     // session token from the server, kept in localStorage
+      authMode: 'login',      // 'login' or 'register' form
+      authName: '',
+      authEmail: '',
+      authPassword: '',
+      authError: '',
+      authBusy: false,        // true while waiting for the server
+
+      myOrders: [],
+      ordersLoading: false,
     };
   },
 
@@ -148,12 +174,146 @@ createApp({
       }
 
       // If the cart is now empty, go back to the lessons page
-      if (this.cart.length === 0) this.showCart = false;
+      if (this.cart.length === 0) this.page = 'lessons';
     },
 
+    // Cart button: opens the cart page, or goes back to lessons if already there
     toggleCart() {
-      this.showCart = !this.showCart;
+      this.page = this.page === 'cart' ? 'lessons' : 'cart';
       this.orderMessage = '';
+    },
+
+    // ---------- Accounts ----------
+
+    // Headers for fetch: adds "Authorization: Bearer <token>" when logged in
+    authHeaders(extra = {}) {
+      return this.token ? { ...extra, Authorization: `Bearer ${this.token}` } : extra;
+    },
+
+    openAccount(mode) {
+      this.authMode = mode;
+      this.clearAuthForm();
+      this.page = 'account';
+    },
+
+    // Empties the log in / sign up form
+    clearAuthForm() {
+      this.authName = '';
+      this.authEmail = '';
+      this.authPassword = '';
+      this.authError = '';
+    },
+
+    // Called after a successful login/register, or when the page loads
+    setUser(user, token) {
+      this.user = user;
+      if (token) {
+        this.token = token;
+        saveToken(token);
+      }
+      if (!this.name) this.name = user.name; // pre-fill the checkout name
+    },
+
+    clearUser() {
+      this.user = null;
+      this.token = '';
+      this.myOrders = [];
+      saveToken('');
+    },
+
+    // POST /auth/login or /auth/register
+    submitAuth() {
+      if (!this.canSubmitAuth) return;
+      const isRegister = this.authMode === 'register';
+      const body = { email: this.authEmail.trim(), password: this.authPassword };
+      if (isRegister) body.name = this.authName.trim();
+
+      this.authBusy = true;
+      this.authError = '';
+
+      fetch(`${API_URL}/auth/${isRegister ? 'register' : 'login'}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+        // Read the JSON either way, so we can show the server's error message
+        .then((response) => response.json().then((data) => ({ ok: response.ok, data })))
+        .then(({ ok, data }) => {
+          if (!ok) throw new Error(data.error || 'Something went wrong');
+
+          if (isRegister) {
+            // Signed up: clear the form and send them to the Log in tab
+            this.openAccount('login');
+            return;
+          }
+
+          // Logged in: save the user, clear the form, and go back to the
+          // basket if there's something in it, otherwise to the lessons
+          this.setUser(data.user, data.token);
+          this.clearAuthForm();
+          this.page = this.cart.length > 0 ? 'cart' : 'lessons';
+        })
+        .catch((err) => {
+          this.authError = err.message;
+        })
+        .finally(() => {
+          this.authBusy = false;
+        });
+    },
+
+    // GET /auth/me - checks the saved token is still valid when the page loads
+    loadMe() {
+      if (!this.token) return;
+      fetch(`${API_URL}/auth/me`, { headers: this.authHeaders() })
+        .then((response) => {
+          if (!response.ok) throw new Error('Session expired');
+          return response.json();
+        })
+        .then((user) => this.setUser(user))
+        .catch(() => this.clearUser());
+    },
+
+    // POST /auth/logout - the server deletes the session
+    logout() {
+      fetch(`${API_URL}/auth/logout`, { method: 'POST', headers: this.authHeaders() })
+        .catch((err) => console.error(err))
+        .finally(() => {
+          this.clearUser();
+          this.name = ''; // don't leave their name in the checkout form
+          if (this.page === 'orders') this.page = 'lessons';
+        });
+    },
+
+    // GET /my/orders - the logged-in user's past orders
+    openOrders() {
+      this.page = 'orders';
+      this.ordersLoading = true;
+      fetch(`${API_URL}/my/orders`, { headers: this.authHeaders() })
+        .then((response) => {
+          if (response.status === 401) {
+            this.clearUser();
+            throw new Error('Please log in again');
+          }
+          return response.json();
+        })
+        .then((orders) => {
+          this.myOrders = orders;
+        })
+        .catch((err) => {
+          console.error(err);
+          if (!this.user) this.openAccount('login');
+        })
+        .finally(() => {
+          this.ordersLoading = false;
+        });
+    },
+
+    orderTotal(order) {
+      return order.items.reduce((total, item) => total + item.price * item.spaces, 0);
+    },
+
+    formatDate(date) {
+      return new Date(date).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
     },
 
     // ---------- Checkout ----------
@@ -169,9 +329,10 @@ createApp({
       };
 
       // 1) POST the new order
+      // If logged in, the token is sent too, so the order is linked to the account
       fetch(`${API_URL}/orders`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(order),
       })
         .then((response) => {
@@ -249,6 +410,18 @@ createApp({
     canCheckout() {
       return this.isNameValid && this.isPhoneValid && this.cart.length > 0;
     },
+
+    // Login / register form checks (the server checks again)
+    isAuthNameValid() {
+      return /^[A-Za-z\s]+$/.test(this.authName.trim());
+    },
+    isEmailValid() {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.authEmail.trim());
+    },
+    canSubmitAuth() {
+      const nameOk = this.authMode === 'login' || this.isAuthNameValid;
+      return nameOk && this.isEmailValid && this.authPassword.length >= 6 && !this.authBusy;
+    },
   },
 
   watch: {
@@ -270,5 +443,6 @@ createApp({
   mounted() {
     this.loadLessons();
     this.loadTeachers();
+    this.loadMe(); // log back in automatically if a token was saved
   },
 }).mount('#app');
