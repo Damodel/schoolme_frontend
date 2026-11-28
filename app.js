@@ -56,6 +56,7 @@ createApp({
       authPassword: '',
       authError: '',
       authBusy: false,        // true while waiting for the server
+      showPassword: false,    // eye icon: show the password as text
 
       myOrders: [],
       ordersLoading: false,
@@ -202,6 +203,7 @@ createApp({
       this.authEmail = '';
       this.authPassword = '';
       this.authError = '';
+      this.showPassword = false;
     },
 
     // Called after a successful login/register, or when the page loads

@@ -278,6 +278,14 @@ body {
 .auth-tabs button.active { background: var(--yellow); }
 .auth-tabs button + button { border-left: var(--border); }
 .auth-error { margin: 0; }
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 48px; }
+.btn-eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; border: 0; background: none; cursor: pointer;
+  font-size: 1.05rem; color: var(--ink);
+}
+.btn-eye:hover { color: var(--blue); }
 .back-link { align-self: center; }
 
 .orders-page { padding-top: 48px; padding-bottom: 72px; }
