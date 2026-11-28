@@ -26,6 +26,9 @@ createApp({
 
       // Search (challenge) - results come from the back-end
       searchText: '',
+      isSearching: false,     // true while waiting for GET /search (shows the loader)
+      searchTimer: null,      // used to wait until the user stops typing
+      searchRequest: 0,       // number of the latest search, so old replies are ignored
 
       // Teachers (challenge)
       teachers: [],
@@ -36,15 +39,24 @@ createApp({
   methods: {
     // ---------- Loading lessons ----------
 
-    // GET /lessons, or GET /search?q=... when there is search text
-    loadLessons() {
-      const url = this.searchText.trim()
+    // GET /lessons, or GET /search?q=... when there is search text.
+    // If scrollToResults is true, the page scrolls down to the results when done.
+    loadLessons(scrollToResults = false) {
+      const isSearch = this.searchText.trim() !== '';
+      const url = isSearch
         ? `${API_URL}/search?q=${encodeURIComponent(this.searchText.trim())}`
         : `${API_URL}/lessons`;
+
+      // Give this request a number. If the user types again before it
+      // finishes, a newer request starts and this reply will be ignored.
+      const requestNumber = ++this.searchRequest;
+      this.isSearching = isSearch;
 
       fetch(url)
         .then((response) => response.json())
         .then((data) => {
+          if (requestNumber !== this.searchRequest) return; // an old reply - ignore it
+
           // The server doesn't know about the cart yet, so take away the
           // spaces that are already in the cart from what the server says.
           data.forEach((lesson) => {
@@ -52,8 +64,25 @@ createApp({
             if (item) lesson.space -= item.quantity;
           });
           this.lessons = data;
+
+          // $nextTick waits until Vue has drawn the new results, then we scroll
+          if (scrollToResults) {
+            this.$nextTick(() => {
+              this.$refs.results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          }
         })
-        .catch((err) => console.error('Error loading lessons:', err));
+        .catch((err) => console.error('Error loading lessons:', err))
+        .finally(() => {
+          // Hide the loader, but only if no newer search has started
+          if (requestNumber === this.searchRequest) this.isSearching = false;
+        });
+    },
+
+    // Search button / Enter key: search now and scroll to the results
+    runSearch() {
+      clearTimeout(this.searchTimer);
+      this.loadLessons(true);
     },
 
     loadTeachers() {
@@ -223,9 +252,18 @@ createApp({
   },
 
   watch: {
-    // Every time the user types in the search box, ask the back-end again
+    // While typing: wait until the user pauses for 500ms, then search
+    // and scroll to the results. Clearing the box shows all lessons again.
     searchText() {
-      this.loadLessons();
+      clearTimeout(this.searchTimer);
+
+      if (this.searchText.trim() === '') {
+        this.loadLessons();
+        return;
+      }
+
+      this.isSearching = true; // show the loader straight away
+      this.searchTimer = setTimeout(() => this.loadLessons(true), 500);
     },
   },
 

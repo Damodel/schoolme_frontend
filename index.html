@@ -26,10 +26,15 @@
         </a>
 
         <!-- Search (challenge): results come from GET /search -->
-        <div class="nav-search" v-if="!showCart">
-          <i class="fa-solid fa-magnifying-glass"></i>
+        <!-- Pressing Enter or the button searches straight away and scrolls to the results -->
+        <form class="nav-search" v-if="!showCart" v-on:submit.prevent="runSearch">
+          <!-- Spinner replaces the magnifying glass while a search is running -->
+          <i class="fa-solid" :class="isSearching ? 'fa-spinner fa-spin' : 'fa-magnifying-glass'"></i>
           <input type="text" v-model="searchText" placeholder="Search anything... maths, Hendon, 90">
-        </div>
+          <button type="submit" class="btn-search" :disabled="isSearching">
+            {{ isSearching ? 'Searching...' : 'Search' }}
+          </button>
+        </form>
 
         <!-- Disabled until something is in the cart (unless we're already on the cart page) -->
         <button class="btn btn-cart" v-on:click="toggleCart" :disabled="cart.length === 0 && !showCart">
@@ -74,8 +79,8 @@
       </div>
 
       <main class="container">
-        <!-- Toolbar: sort + teacher filter -->
-        <div class="toolbar">
+        <!-- Toolbar: sort + teacher filter. ref="results" = where we scroll to after a search -->
+        <div class="toolbar" ref="results">
           <h2 class="section-title">
             {{ searchText ? 'Results for "' + searchText + '"' : 'This term\'s timetable' }}
             <span class="count">{{ visibleLessons.length }}</span>
@@ -111,12 +116,18 @@
           </div>
         </div>
 
-        <div class="empty" v-if="visibleLessons.length === 0">
+        <!-- Loader shown while the back-end is searching -->
+        <div class="loader" v-if="isSearching">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p class="scribble">searching lessons...</p>
+        </div>
+
+        <div class="empty" v-else-if="visibleLessons.length === 0">
           <p class="scribble">nothing here... try another search?</p>
         </div>
 
-        <!-- Lesson tickets (v-for) -->
-        <div class="lesson-grid">
+        <!-- Lesson tickets (v-for), faded while a search is running -->
+        <div class="lesson-grid" :class="{ 'is-loading': isSearching }">
           <article class="ticket" v-for="lesson in visibleLessons" :key="lesson._id"
                    :class="{ 'is-sold-out': lesson.space === 0 }">
 
