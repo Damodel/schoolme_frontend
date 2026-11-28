@@ -9,7 +9,7 @@ const { createApp } = Vue;
 
 // The login token is kept in localStorage so you stay logged in after a refresh.
 // try/catch because some browsers (e.g. private mode) block localStorage.
-const TOKEN_KEY = 'brightpath_token';
+const TOKEN_KEY = 'schoolme_token';
 function loadToken() {
   try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
 }
@@ -23,7 +23,7 @@ function saveToken(token) {
 createApp({
   data() {
     return {
-      siteName: 'Brightpath',
+      siteName: 'Schoolme',
       lessons: [],
       sortAttribute: 'topic', // which field to sort on
       sortOrder: 'asc',       // 'asc' or 'desc'
