@@ -58,6 +58,9 @@ createApp({
       authBusy: false,        // true while waiting for the server
       showPassword: false,    // eye icon: show the password as text
 
+      // Pop-up notification (toast) shown in the corner for a few seconds
+      toast: null,            // { message, type } where type is 'success' or 'info'
+      toastTimer: null,
       myOrders: [],
       ordersLoading: false,
     };
@@ -191,6 +194,15 @@ createApp({
       return this.token ? { ...extra, Authorization: `Bearer ${this.token}` } : extra;
     },
 
+    // Shows a pop-up message that disappears by itself after 3 seconds
+    notify(message, type = 'success') {
+      clearTimeout(this.toastTimer);
+      this.toast = { message, type };
+      this.toastTimer = setTimeout(() => {
+        this.toast = null;
+      }, 3000);
+    },
+
     openAccount(mode) {
       this.authMode = mode;
       this.clearAuthForm();
@@ -246,6 +258,7 @@ createApp({
           if (isRegister) {
             // Signed up: clear the form and send them to the Log in tab
             this.openAccount('login');
+            this.notify('Account created! Please log in.');
             return;
           }
 
@@ -254,6 +267,7 @@ createApp({
           this.setUser(data.user, data.token);
           this.clearAuthForm();
           this.page = this.cart.length > 0 ? 'cart' : 'lessons';
+          this.notify(`Welcome back, ${data.user.name}!`);
         })
         .catch((err) => {
           this.authError = err.message;
@@ -283,6 +297,7 @@ createApp({
           this.clearUser();
           this.name = ''; // don't leave their name in the checkout form
           if (this.page === 'orders') this.page = 'lessons';
+          this.notify('You have been logged out.', 'info');
         });
     },
 

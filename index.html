@@ -358,6 +358,15 @@
       </div>
     </main>
 
+    <!-- Pop-up notification (log in / log out / sign up) -->
+    <transition name="toast">
+      <div class="toast" v-if="toast" :class="'toast-' + toast.type" role="status">
+        <i class="fa-solid" :class="toast.type === 'info' ? 'fa-circle-info' : 'fa-circle-check'"></i>
+        <span>{{ toast.message }}</span>
+        <button class="toast-close" v-on:click="toast = null" aria-label="Close">&times;</button>
+      </div>
+    </transition>
+
     <footer class="footer">
       <div class="container">
         <span class="logo small"><span class="logo-mark"><i class="fa-solid fa-pencil"></i></span> {{ siteName }}</span>

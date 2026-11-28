@@ -286,6 +286,18 @@ body {
   font-size: 1.05rem; color: var(--ink);
 }
 .btn-eye:hover { color: var(--blue); }
+
+/* Pop-up notification */
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: calc(100% - 40px);
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  font-weight: 800; border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.toast-success { background: var(--green); }
+.toast-info { background: var(--yellow); }
+.toast-close { background: none; border: 0; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 0 0 4px; }
+.toast-enter-active, .toast-leave-active { transition: transform .25s ease, opacity .25s ease; }
+.toast-enter-from, .toast-leave-to { transform: translateY(20px); opacity: 0; }
 .back-link { align-self: center; }
 
 .orders-page { padding-top: 48px; padding-bottom: 72px; }
