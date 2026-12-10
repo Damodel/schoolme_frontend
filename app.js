@@ -1,6 +1,6 @@
 // if i open the page on my laptop it uses my local server, otherwise render
 // TODO: put my real render link here after deploying
-const RENDER_URL = 'https://YOUR-APP-NAME.onrender.com';
+const RENDER_URL = 'https://m01076791.onrender.com';
 const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
 const API_URL = isLocal ? 'http://localhost:3000' : RENDER_URL;
 
