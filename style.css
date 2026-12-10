@@ -1,11 +1,8 @@
-/* =========================================================
-   Schoolme – "school sticker book" theme
-   Thick ink outlines, hard offset shadows, flat bright colours
-   ========================================================= */
+/* schoolme styles, sticker book look */
 :root {
-  --paper: #fff8ec;          /* cream exercise-book paper */
-  --grid: #f0e4cc;           /* faint grid lines */
-  --ink: #161616;            /* outlines + text */
+  --paper: #fff8ec;
+  --grid: #f0e4cc;
+  --ink: #161616;
   --muted: #5c5547;
   --yellow: #ffd23f;
   --pink: #ff7eb6;
@@ -30,7 +27,6 @@ body {
   font-family: var(--font-head);
   color: var(--ink);
   background-color: var(--paper);
-  /* Exercise-book squared paper */
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
@@ -41,7 +37,7 @@ body {
 .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 .scribble { font-family: var(--font-hand); font-size: 1.6rem; color: var(--red); margin: 0; transform: rotate(-2deg); display: inline-block; }
 
-/* ========== Buttons ========== */
+/* buttons */
 .btn {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px; border: var(--border); border-radius: 12px;
@@ -66,7 +62,7 @@ body {
 }
 @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
 
-/* ========== Navbar ========== */
+/* navbar */
 .navbar { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: var(--border); }
 .nav-inner { display: flex; align-items: center; gap: 20px; height: 76px; }
 
@@ -91,15 +87,15 @@ body {
 }
 .btn-search:disabled { opacity: .7; cursor: wait; }
 
-/* ========== Search loader ========== */
+/* search loader */
 .loader { text-align: center; padding: 10px 0 24px; }
 .loader .fa-spinner { font-size: 2.2rem; }
 .lesson-grid { transition: opacity .2s; }
 .lesson-grid.is-loading { opacity: .35; pointer-events: none; }
-/* Keep the results heading below the sticky navbar when we scroll to it */
+/* so the navbar doesnt cover the results */
 .toolbar { scroll-margin-top: 96px; }
 
-/* ========== Hero ========== */
+/* hero */
 .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; padding-top: 56px; padding-bottom: 48px; }
 .hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: .98; letter-spacing: -0.04em; font-weight: 800; margin: 10px 0 20px; }
 .marker {
@@ -122,14 +118,14 @@ body {
 .s-blue   { background: var(--blue);   transform: rotate(2deg); color: #fff; }
 .s-green  { background: var(--green);  transform: rotate(-2deg) translateY(14px); }
 
-/* ========== Marquee strip ========== */
+/* marquee strip */
 .marquee { background: var(--ink); color: var(--paper); border-block: var(--border); overflow: hidden; transform: rotate(-1.2deg); margin: 10px -20px 0; }
 .marquee-track { display: flex; width: max-content; animation: scroll 28s linear infinite; }
 .marquee-track span { font-size: 1.5rem; font-weight: 800; padding: 12px 0; white-space: nowrap; text-transform: uppercase; letter-spacing: .04em; }
 .marquee-track i { color: var(--yellow); margin: 0 18px; font-size: 1rem; vertical-align: middle; }
 @keyframes scroll { to { transform: translateX(-50%); } }
 
-/* ========== Toolbar ========== */
+/* toolbar */
 .toolbar { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin: 56px 0 28px; }
 .section-title { font-size: 2rem; letter-spacing: -0.03em; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 12px; }
 .count { font-size: 1rem; background: var(--blue); color: #fff; border: var(--border); padding: 0 12px; border-radius: 999px; box-shadow: 2px 2px 0 var(--ink); }
@@ -145,7 +141,7 @@ body {
 .field input.invalid { border-color: var(--red); box-shadow: 3px 3px 0 var(--red); }
 .field input.valid { background: #eafff4; }
 
-/* ========== Ticket cards ========== */
+/* ticket cards */
 .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px; padding-bottom: 72px; }
 
 .ticket {
@@ -167,7 +163,7 @@ body {
 .ticket-img { width: 96px; height: 62px; object-fit: cover; border-radius: 8px; }
 .ticket-top h3 { margin: 0; font-size: 1.7rem; line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; text-transform: capitalize; }
 
-/* Colour themes (chosen by cardTheme() in app.js) */
+/* card colours, picked in cardTheme() */
 .theme-0 { background: var(--yellow); }
 .theme-1 { background: var(--pink); }
 .theme-2 { background: var(--blue); }
@@ -175,7 +171,6 @@ body {
 .theme-4 { background: var(--orange); }
 .theme-5 { background: var(--purple); }
 
-/* Dashed tear line with half-circle notches at each side */
 .perforation { position: relative; height: 0; border-top: 3px dashed var(--ink); }
 .perforation::before, .perforation::after {
   content: ''; position: absolute; top: -14px; width: 24px; height: 24px;
@@ -195,7 +190,7 @@ body {
 .ticket-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
 .price { font-family: var(--font-mono); font-size: 1.6rem; font-weight: 700; }
 
-/* Sold-out state */
+/* sold out */
 .is-sold-out .ticket-top { filter: grayscale(1); opacity: .6; }
 .stamp {
   position: absolute; top: 34%; left: 50%; transform: translate(-50%, -50%) rotate(-14deg);
@@ -206,10 +201,10 @@ body {
 }
 @keyframes stamp { from { transform: translate(-50%, -50%) rotate(-14deg) scale(2.2); opacity: 0; } }
 
-/* ========== Empty state ========== */
+/* empty state */
 .empty { text-align: center; padding: 30px 0; }
 
-/* ========== Cart page ========== */
+/* cart page */
 .cart-page { padding-top: 48px; padding-bottom: 72px; }
 .cart-layout { display: grid; grid-template-columns: 1fr 400px; gap: 48px; align-items: start; }
 
@@ -227,13 +222,12 @@ body {
   animation: pop .3s ease;
 }
 
-/* Till receipt */
+/* receipt */
 .receipt {
   position: sticky; top: 100px;
   background: #fff; font-family: var(--font-mono); font-size: .9rem;
   padding: 28px 24px 36px; box-shadow: 6px 6px 0 rgba(0, 0, 0, .12);
   transform: rotate(1.5deg);
-  /* zig-zag torn bottom edge */
   --zz: 12px;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%;
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%;
@@ -249,13 +243,12 @@ body {
 .receipt-total { display: flex; justify-content: space-between; font-size: 1.4rem; font-weight: 700; margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--ink); }
 .receipt-foot { text-align: center; color: var(--muted); font-size: .8rem; margin: 18px 0 0; }
 
-/* ========== Footer ========== */
+/* footer */
 .footer { border-top: var(--border); background: var(--paper); padding: 22px 0; }
 .footer .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .footer .scribble { color: var(--muted); font-size: 1.3rem; }
 
-/* ========== Responsive ========== */
-/* ========== Accounts ========== */
+/* accounts */
 .nav-account { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .nav-account + .btn-cart { margin-left: 0; }
 .btn-account { background: var(--blue); color: #fff; }
@@ -287,7 +280,7 @@ body {
 }
 .btn-eye:hover { color: var(--blue); }
 
-/* Pop-up notification */
+/* pop up message */
 .toast {
   position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: calc(100% - 40px);
   display: flex; align-items: center; gap: 12px; padding: 14px 16px;
@@ -320,7 +313,7 @@ body {
   .section-title { font-size: 1.6rem; }
 }
 
-/* Respect users who prefer less motion */
+/* turn off animations if the user wants less motion */
 @media (prefers-reduced-motion: reduce) {
   .marquee-track, .stamp, .badge, .message { animation: none; }
 }

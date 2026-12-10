@@ -4,20 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Schoolme – After School Lessons</title>
-  <!-- Google Fonts: headings, handwriting, receipt -->
+  <!-- fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <!-- Font Awesome for icons -->
+  <!-- icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="style.css">
-  <!-- Vue 3 (global build) -->
+  <!-- vue -->
   <script src="https://unpkg.com/vue@3.4.38/dist/vue.global.prod.js"></script>
 </head>
 <body>
   <div id="app">
 
-    <!-- ================= NAVBAR ================= -->
+    <!-- navbar -->
     <nav class="navbar">
       <div class="container nav-inner">
         <a class="logo" href="#" v-on:click.prevent="page = 'lessons'">
@@ -25,10 +25,9 @@
           {{ siteName }}
         </a>
 
-        <!-- Search (challenge): results come from GET /search -->
-        <!-- Pressing Enter or the button searches straight away and scrolls to the results -->
+        <!-- search, uses GET /search on my backend -->
         <form class="nav-search" v-if="page === 'lessons'" v-on:submit.prevent="runSearch">
-          <!-- Spinner replaces the magnifying glass while a search is running -->
+          <!-- spinner while searching -->
           <i class="fa-solid" :class="isSearching ? 'fa-spinner fa-spin' : 'fa-magnifying-glass'"></i>
           <input type="text" v-model="searchText" placeholder="Search anything... maths, Hendon, 90">
           <button type="submit" class="btn-search" :disabled="isSearching">
@@ -36,8 +35,7 @@
           </button>
         </form>
 
-        <!-- Disabled until something is in the cart (unless we're already on the cart page) -->
-        <!-- Account (optional): log in, or show the user's name + orders + log out -->
+        <!-- log in, or my orders + log out -->
         <div class="nav-account">
           <template v-if="user">
             <button class="btn btn-account" v-on:click="openOrders" :title="user.email">
@@ -58,10 +56,9 @@
       </div>
     </nav>
 
-    <!-- ================= LESSONS PAGE ================= -->
+    <!-- lessons page -->
     <div v-if="page === 'lessons'">
 
-      <!-- Hero -->
       <header class="hero container">
         <div class="hero-text">
           <p class="scribble">psst... school's out! <i class="fa-solid fa-arrow-turn-down"></i></p>
@@ -83,7 +80,6 @@
         </div>
       </header>
 
-      <!-- Scrolling subject strip -->
       <div class="marquee" aria-hidden="true">
         <div class="marquee-track">
           <span>Maths <i class="fa-solid fa-asterisk"></i> Music <i class="fa-solid fa-asterisk"></i> Coding <i class="fa-solid fa-asterisk"></i> Football <i class="fa-solid fa-asterisk"></i> Art <i class="fa-solid fa-asterisk"></i> Science <i class="fa-solid fa-asterisk"></i> Drama <i class="fa-solid fa-asterisk"></i> English <i class="fa-solid fa-asterisk"></i></span>
@@ -92,7 +88,7 @@
       </div>
 
       <main class="container">
-        <!-- Toolbar: sort + teacher filter. ref="results" = where we scroll to after a search -->
+        <!-- sort and filter, the page scrolls here after a search -->
         <div class="toolbar" ref="results">
           <h2 class="section-title">
             {{ searchText ? 'Results for "' + searchText + '"' : 'This term\'s timetable' }}
@@ -116,7 +112,7 @@
                 <option value="desc">Descending</option>
               </select>
             </label>
-            <!-- Teachers (challenge) -->
+            <!-- filter by teacher -->
             <label class="field" v-if="teachers.length">
               <span>Teacher</span>
               <select v-model="selectedTeacherId">
@@ -129,7 +125,7 @@
           </div>
         </div>
 
-        <!-- Loader shown while the back-end is searching -->
+        <!-- loader -->
         <div class="loader" v-if="isSearching">
           <i class="fa-solid fa-spinner fa-spin"></i>
           <p class="scribble">searching lessons...</p>
@@ -139,30 +135,27 @@
           <p class="scribble">nothing here... try another search?</p>
         </div>
 
-        <!-- Lesson tickets (v-for), faded while a search is running -->
+        <!-- lessons list -->
         <div class="lesson-grid" :class="{ 'is-loading': isSearching }">
           <article class="ticket" v-for="lesson in visibleLessons" :key="lesson._id"
                    :class="{ 'is-sold-out': lesson.space === 0 }">
 
-            <!-- Top half of the ticket -->
             <div class="ticket-top" :class="cardTheme(lesson)">
               <span class="ticket-label">Admit one</span>
               <div class="ticket-media">
                 <i class="ticket-icon" :class="lesson.icon"></i>
-                <!-- Lesson image served by the back-end static middleware (GET /images/...) -->
+                <!-- image comes from my backend -->
                 <img class="ticket-img" v-if="lesson.image" :src="imageUrl(lesson)" :alt="lesson.topic">
               </div>
               <h3>{{ lesson.topic }}</h3>
             </div>
 
-            <!-- Perforated tear line -->
             <div class="perforation"></div>
 
-            <!-- Bottom half of the ticket -->
             <div class="ticket-bottom">
               <p class="meta"><i class="fa-solid fa-location-dot"></i> {{ lesson.location }}</p>
 
-              <!-- One dot per space left -->
+              <!-- one dot for each space -->
               <div class="seats">
                 <span class="seat" v-for="n in Math.min(lesson.space, 10)" :key="n"></span>
                 <span class="seats-text">{{ lesson.space }} {{ lesson.space === 1 ? 'space' : 'spaces' }} left</span>
@@ -170,25 +163,23 @@
 
               <div class="ticket-footer">
                 <span class="price">£{{ lesson.price }}</span>
-                <!-- Always visible; disabled once there are no spaces left -->
+                <!-- disabled when no spaces left -->
                 <button class="btn btn-add" v-on:click="addToCart(lesson)" :disabled="lesson.space <= 0">
                   <i class="fa-solid fa-plus"></i> Add to Cart
                 </button>
               </div>
             </div>
 
-            <!-- Rubber stamp when sold out -->
             <div class="stamp" v-if="lesson.space === 0">Sold out!</div>
           </article>
         </div>
       </main>
     </div>
 
-    <!-- ================= CART PAGE ================= -->
+    <!-- cart page -->
     <main class="container cart-page" v-else-if="page === 'cart'">
       <div class="cart-layout">
 
-        <!-- Left: intro + checkout form -->
         <section class="checkout">
           <p class="scribble">almost there!</p>
           <h1>Your basket</h1>
@@ -197,7 +188,7 @@
             <p>Your basket is empty — go grab a lesson!</p>
           </div>
 
-          <!-- Logging in is optional - guests can check out too -->
+          <!-- log in is optional -->
           <p class="account-hint" v-if="!user">
             Have an account? <button class="btn-link" v-on:click="openAccount('login')">Log in</button>
             to save this order to your history.
@@ -206,7 +197,7 @@
             <i class="fa-solid fa-circle-check"></i> Logged in as <strong>{{ user.email }}</strong> — this order will be saved to your account.
           </p>
 
-          <!-- Checkout (part of the cart page) -->
+          <!-- checkout -->
           <div class="form-card">
             <h2><i class="fa-solid fa-pen-nib"></i> Your details</h2>
 
@@ -224,7 +215,7 @@
             </label>
             <small v-if="phone && !isPhoneValid" class="error">Phone must contain numbers only.</small>
 
-            <!-- Always visible; enabled only when name and phone are valid -->
+            <!-- only works when name and phone are valid -->
             <button class="btn btn-checkout" v-on:click="checkout" :disabled="!canCheckout">
               Checkout <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -235,7 +226,7 @@
           </div>
         </section>
 
-        <!-- Right: receipt with the cart items -->
+        <!-- cart items -->
         <aside class="receipt">
           <div class="receipt-head">
             <strong>{{ siteName.toUpperCase() }}</strong>
@@ -265,13 +256,12 @@
       </div>
     </main>
 
-    <!-- ================= LOG IN / SIGN UP PAGE ================= -->
+    <!-- log in / sign up page -->
     <main class="container account-page" v-else-if="page === 'account'">
       <div class="form-card auth-card">
         <p class="scribble">{{ authMode === 'login' ? 'welcome back!' : 'nice to meet you!' }}</p>
         <h1>{{ authMode === 'login' ? 'Log in' : 'Create an account' }}</h1>
 
-        <!-- Tabs to switch between log in and sign up -->
         <div class="auth-tabs">
           <button :class="{ active: authMode === 'login' }" v-on:click="openAccount('login')">Log in</button>
           <button :class="{ active: authMode === 'register' }" v-on:click="openAccount('register')">Sign up</button>
@@ -294,7 +284,7 @@
 
           <label class="field">
             <span>Password</span>
-            <!-- Eye button switches the input between "password" (dots) and "text" -->
+            <!-- eye button to show the password -->
             <div class="password-wrap">
               <input :type="showPassword ? 'text' : 'password'" v-model="authPassword" placeholder="At least 6 characters"
                      :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'"
@@ -321,7 +311,7 @@
       </div>
     </main>
 
-    <!-- ================= MY ORDERS PAGE ================= -->
+    <!-- my orders page -->
     <main class="container orders-page" v-else-if="page === 'orders'">
       <p class="scribble">hi {{ user ? user.name : '' }}!</p>
       <h1>My orders</h1>
@@ -358,7 +348,7 @@
       </div>
     </main>
 
-    <!-- Pop-up notification (log in / log out / sign up) -->
+    <!-- pop up message -->
     <transition name="toast">
       <div class="toast" v-if="toast" :class="'toast-' + toast.type" role="status">
         <i class="fa-solid" :class="toast.type === 'info' ? 'fa-circle-info' : 'fa-circle-check'"></i>
